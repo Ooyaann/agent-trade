@@ -1,0 +1,6 @@
+.env
+model/*.pkl
+logs/
+__pycache__/
+*.pyc
+venv/

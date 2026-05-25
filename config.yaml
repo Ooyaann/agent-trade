@@ -1,0 +1,68 @@
+agent:
+  instance_name: "AegisCent_Real" # Dinamis — ditimpa oleh argumen --instance (H14)
+  symbol: "XAUUSDc"              # Dinamis — sesuaikan broker
+  timeframe: "M15"
+  loop_interval_seconds: 60
+  dry_run: true                  # Mode validasi tanpa eksekusi
+  trading_hours:
+    enabled: true
+    start_utc: 7                 # Mulai sesi London
+    end_utc: 20                  # Akhir sesi New York
+
+indicators:                      # Parameter indikator configurable
+  ema_fast_period: 50            # Bisa diubah tanpa pecahkan model (H6)
+  ema_slow_period: 200
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  atr_period: 14
+  adx_period: 14
+  rsi_period: 14
+  volume_ma_period: 20
+
+model:
+  path: "model/xgb_xauusd.pkl"
+  confidence_threshold: 0.75
+  checksum: ""                   # SHA256 — diisi setelah training
+
+risk:
+  magic_number: 202601           # Isolasi transaksi antar instance pada akun yang sama (H20)
+  risk_per_trade_pct: 0.01       # 1% konservatif
+  max_risk_per_trade_pct: 0.03   # 3% sandbox adaptation
+  atr_sl_multiplier: 2.5
+  tp_sl_ratio: 1.5
+  min_sl_pips: 50
+  max_spread: 3.0
+  max_positions: 1
+  order_deviation: 50
+  max_order_retries: 2
+  sl_plus:
+    enable_breakeven: true
+    be_trigger_atr_multiplier: 1.0
+    be_lock_profit_points: 15
+    enable_trailing_stop: false
+    ts_trigger_atr_multiplier: 1.5
+    ts_distance_atr_multiplier: 2.0
+    min_sl_modification_points: 20
+
+safety:
+  daily_drawdown_limit_pct: 15.0
+  news_blackout_minutes_before: 60
+  news_blackout_minutes_after: 30
+
+news:
+  refresh_interval_hours: 4
+  api_timeout_seconds: 3         # Strict timeout (H7)
+
+telegram:
+  enabled: true
+  notify_on:
+    - circuit_breaker
+    - order_executed
+    - sl_plus_shifted
+    - news_blackout
+    - agent_startup
+    - agent_shutdown
+    - under_lot_abort
+    - fatal_error
+    - connection_lost
